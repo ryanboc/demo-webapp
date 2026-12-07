@@ -33,7 +33,9 @@ Route::get('/homelab',[HomelabController::class,'index'])->name('homelab.index')
 Route::get('/server-automation',[ServerAutomationController::class,'index'])->name('serverautomation.index');
 
 // Contact Form Route
-Route::post('/contact-submit', [ContactController::class, 'send']);
+Route::post('/contact-submit', [ContactController::class, 'send'])
+    ->middleware('throttle:5,1')
+    ->name('contact.send');
 
 // Todo Routes
 Route::resource('todos', TodoController::class);

@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{{ config('portfolio.name', 'Portfolio') }} — Backend & Systems</title>
-    <meta name="description" content="Laravel Developer and Linux Systems Administrator. Backend architecture and server automation." />
+    <title>{{ config('portfolio.name', 'Portfolio') }} — Remote Laravel Developer & Linux Sysadmin</title>
+    <meta name="description" content="Senior remote Laravel developer and Linux systems administrator with 15+ years’ experience. Laravel upgrades, API and hardware integrations, server hardening and ongoing support." />
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,9 +20,7 @@
     <meta property="og:title" content="Ryan Boc — Laravel Developer & Linux Systems Administrator">
     <meta property="og:description" content="Production Laravel systems, barcode traceability, APIs, reporting and Linux infrastructure.">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('img/portfolio-preview.jpg') }}">
-
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <meta property="og:image" content="{{ asset(ltrim(config('portfolio.photo', '/img/8053598.jpeg'), '/')) }}">
 
         <link
             rel="icon"
@@ -44,9 +42,21 @@
             href="{{ asset('img/apple-touch-icon.png') }}"
         >
 
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary">
 
-    
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@'.'context' => 'https://schema.org',
+        '@type' => 'Person',
+        'name' => config('portfolio.name'),
+        'jobTitle' => config('portfolio.headline'),
+        'url' => url('/'),
+        'image' => asset(ltrim(config('portfolio.photo', '/img/8053598.jpeg'), '/')),
+        'address' => ['@type' => 'PostalAddress', 'addressRegion' => 'QLD', 'addressCountry' => 'AU'],
+        'knowsAbout' => ['Laravel', 'PHP', 'MySQL', 'REST APIs', 'Linux system administration', 'Nginx', 'GS1 barcodes', 'Warehouse traceability'],
+        'sameAs' => array_values(array_filter([config('portfolio.linkedin'), config('portfolio.github')])),
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}
+    </script>
 
     <style>
       :root,
@@ -292,6 +302,7 @@
       .section-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 40px; }
       .section-header h2::after,
       #services h2::after,
+      #process h2::after,
       #stack h2::after,
       #contact h2::after {
         display: block;
@@ -731,8 +742,88 @@
         }
     }
 
+    /* === Hero eyebrow / trust strip === */
+    .hero-eyebrow {
+        display: block; margin-bottom: 14px;
+        font-family: var(--font-mono); font-size: 0.85rem; font-weight: 700;
+        letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand);
+    }
+    .hero .lead { margin-top: 20px; font-size: 1.15rem; max-width: 640px; }
+    .trust-list { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 26px; }
+    .trust-list li { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; font-weight: 600; color: var(--fg); }
+    .trust-list i { color: #22c55e; }
+
+    /* === Offers === */
+    .section-intro { max-width: 680px; }
+    .offer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 36px; }
+    .offer {
+        display: flex; flex-direction: column;
+        padding: 26px; border: 1px solid var(--border); border-radius: var(--radius);
+        background: var(--bg-card); box-shadow: var(--shadow-sm);
+        transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .offer:hover { transform: translateY(-4px); border-color: var(--brand); box-shadow: var(--shadow-md); }
+    .offer-icon {
+        display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 16px;
+        border-radius: 10px; color: var(--brand);
+        background: color-mix(in srgb, var(--brand) 12%, transparent);
+    }
+    .offer h3 { font-size: 1.2rem; margin-bottom: 10px; }
+    .offer p { font-size: 0.98rem; margin-bottom: 14px; }
+    .offer ul { margin-bottom: 18px; }
+    .offer li { display: flex; gap: 10px; margin-bottom: 8px; color: var(--muted); font-size: 0.95rem; }
+    .offer li i { margin-top: 6px; color: var(--brand); font-size: 0.75rem; }
+    .offer-fit {
+        margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--border);
+        font-size: 0.88rem; color: var(--muted-2);
+    }
+    .offer-fit strong { color: var(--fg); }
+
+    /* === How I work === */
+    .process-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 36px; counter-reset: step; }
+    .process-step {
+        position: relative; padding: 24px; border: 1px solid var(--border);
+        border-radius: var(--radius); background: var(--bg-card);
+    }
+    .process-step::before {
+        counter-increment: step; content: "0" counter(step);
+        display: block; margin-bottom: 10px;
+        font-family: var(--font-mono); font-weight: 700; color: var(--brand);
+    }
+    .process-step h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .process-step p { margin: 0; font-size: 0.93rem; }
+    .remote-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+    .remote-fact {
+        display: flex; gap: 14px; align-items: flex-start; padding: 20px;
+        border: 1px solid var(--border); border-radius: var(--radius);
+        background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+    }
+    .remote-fact i { margin-top: 4px; color: var(--brand); font-size: 1.1rem; }
+    .remote-fact strong { display: block; color: var(--fg); margin-bottom: 4px; }
+    .remote-fact span { color: var(--muted); font-size: 0.93rem; }
+    @media (max-width: 1000px) {
+        .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .remote-facts { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+        .offer-grid, .process-grid { grid-template-columns: 1fr; }
+    }
+
+    /* === Contact extras === */
+    label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 600; color: var(--fg); }
+    select {
+        width: 100%; padding: 12px; margin-bottom: 16px;
+        background: var(--bg-alt); border: 1px solid var(--border);
+        border-radius: 8px; color: var(--fg); font-family: inherit;
+    }
+    select:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+    .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .contact-points { margin-top: 24px; }
+    .contact-points li { display: flex; gap: 10px; margin-bottom: 10px; color: var(--muted); }
+    .contact-points i { margin-top: 5px; color: var(--brand); }
+
     .form-grid {
-        display: grid; 
+        display: grid;
         grid-template-columns: 1fr 1fr; 
         gap: 20px;
     }
@@ -755,8 +846,9 @@
             </a>
 
             <nav class="nav-links">
-              <a href="#projects">Work</a>
               <a href="#services">Services</a>
+              <a href="#projects">Work</a>
+              <a href="#process">How I Work</a>
               <a href="#stack">Stack</a>
               <a href="#contact">Contact</a>
             </nav>
@@ -775,19 +867,33 @@
           <section class="hero">
             <div class="container hero-grid">
               <div>
+                  <span class="status-pill">
+                      <span class="dot" aria-hidden="true"></span>
+                      {{ config('portfolio.availability', 'Available for remote contracts') }}
+                      · {{ config('portfolio.timezone', 'AEST (UTC+10)') }}
+                  </span>
+
+                  <span class="hero-eyebrow">
+                      {{ config('portfolio.headline', 'Senior Laravel Developer & Linux Systems Administrator') }}
+                  </span>
+
                   <h1>
-                      {{ config(
-                          'portfolio.headline',
-                          'Senior Laravel Developer & Linux Systems Administrator'
-                      ) }}
+                      {{ config('portfolio.tagline', 'I build, fix and run the Laravel systems your operations depend on.') }}
                   </h1>
 
                   <p class="lead">
                       I’m <strong>{{ config('portfolio.name', 'Ryan Boc') }}</strong>.
-                      I build and operate production systems for warehouses,
-                      manufacturing and agriculture—from barcode traceability and
-                      operational reporting to APIs, automation and Linux infrastructure.
+                      For 15+ years I’ve built and operated production systems for warehouses,
+                      manufacturing and agriculture—barcode traceability, reporting, APIs,
+                      automation and the Linux servers they run on. One senior engineer,
+                      from the database to the deployment.
                   </p>
+
+                  <ul class="trust-list">
+                      <li><i class="fas fa-circle-check"></i> Code and servers in one contractor</li>
+                      <li><i class="fas fa-circle-check"></i> Fixed-scope quotes or retainers</li>
+                      <li><i class="fas fa-circle-check"></i> Written weekly updates</li>
+                  </ul>
 
                   <div style="
                       display: flex;
@@ -795,7 +901,19 @@
                       margin-top: 30px;
                       flex-wrap: wrap;
                   ">
-                      <a class="btn btn-primary" href="#projects">
+                      @if (config('portfolio.booking_url'))
+                          <a class="btn btn-primary" href="{{ config('portfolio.booking_url') }}" target="_blank" rel="noopener noreferrer">
+                              <i class="fas fa-calendar-check"></i>
+                              Book a Free 30-min Call
+                          </a>
+                      @else
+                          <a class="btn btn-primary" href="#contact">
+                              <i class="fas fa-paper-plane"></i>
+                              Start a Project
+                          </a>
+                      @endif
+
+                      <a class="btn btn-outline" href="#projects">
                           View Case Studies
                       </a>
 
@@ -882,7 +1000,69 @@
             </div>
           </section>
 
-          <section id="projects" class="section">
+        <section id="services" class="section">
+          <div class="container">
+            <div class="section-intro">
+              <h2>How I Can Help</h2>
+              <p>
+                Most clients come to me with one of these four problems. If yours is
+                different, <a href="#contact" class="text-brand">tell me about it</a>.
+              </p>
+            </div>
+
+            <div class="offer-grid">
+              <article class="offer">
+                <div class="offer-icon"><i class="fab fa-laravel"></i></div>
+                <h3>Laravel Upgrades &amp; Code Rescue</h3>
+                <p>Take over an inherited, outdated or half-finished PHP/Laravel application and make it stable again.</p>
+                <ul>
+                  <li><i class="fas fa-check"></i> Version upgrades and dependency clean-up</li>
+                  <li><i class="fas fa-check"></i> Bug fixing, slow-query and performance work</li>
+                  <li><i class="fas fa-check"></i> Legacy PHP refactored into maintainable Laravel</li>
+                </ul>
+                <div class="offer-fit"><strong>Good fit:</strong> the original developer has gone and the app is business-critical.</div>
+              </article>
+
+              <article class="offer">
+                <div class="offer-icon"><i class="fas fa-plug"></i></div>
+                <h3>APIs, Integrations &amp; Automation</h3>
+                <p>Connect your systems, devices and third-party services so data stops being re-keyed by hand.</p>
+                <ul>
+                  <li><i class="fas fa-check"></i> REST APIs, webhooks and queue workers</li>
+                  <li><i class="fas fa-check"></i> Barcode scanners, label printers and floor devices</li>
+                  <li><i class="fas fa-check"></i> Scheduled Excel/PDF reports and email alerts</li>
+                </ul>
+                <div class="offer-fit"><strong>Good fit:</strong> warehouses, manufacturers, agriculture and logistics teams.</div>
+              </article>
+
+              <article class="offer">
+                <div class="offer-icon"><i class="fab fa-linux"></i></div>
+                <h3>Server Setup, Audit &amp; Hardening</h3>
+                <p>Production-ready Linux hosting for PHP applications, or a review of the servers you already have.</p>
+                <ul>
+                  <li><i class="fas fa-check"></i> Ubuntu/Debian VPS provisioning, Nginx and PHP-FPM</li>
+                  <li><i class="fas fa-check"></i> Firewall, SSH, TLS, backups and monitoring</li>
+                  <li><i class="fas fa-check"></i> DNS, Cloudflare Tunnels and zero-downtime deploys</li>
+                </ul>
+                <div class="offer-fit"><strong>Good fit:</strong> agencies and startups without an in-house sysadmin.</div>
+              </article>
+
+              <article class="offer">
+                <div class="offer-icon"><i class="fas fa-life-ring"></i></div>
+                <h3>Ongoing Maintenance Retainer</h3>
+                <p>A monthly block of hours for updates, fixes, small features and keeping the servers healthy.</p>
+                <ul>
+                  <li><i class="fas fa-check"></i> Security patches and framework updates</li>
+                  <li><i class="fas fa-check"></i> Agreed response times for production issues</li>
+                  <li><i class="fas fa-check"></i> Monthly summary of work done and risks found</li>
+                </ul>
+                <div class="offer-fit"><strong>Good fit:</strong> businesses that need a reliable developer on call, not a full-time hire.</div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+          <section id="projects" class="section" style="background: var(--bg-alt);">
             <div class="container">
                 <div class="section-header">
                     <div>
@@ -1077,7 +1257,7 @@
         </section>
 
 {{-- Add this section here --}}
-<section id="demos" class="section" style="background: var(--bg-alt);">
+<section id="demos" class="section">
     <div class="container">
         <div class="section-header">
             <div>
@@ -1250,34 +1430,58 @@
         </div>
     </dialog>
 
-      <section id="services" class="section" style="background: var(--bg-alt);">
+      <section id="process" class="section" style="background: var(--bg-alt);">
         <div class="container">
-          <div class="grid-2">
-            <div>
-              <h2>What I Bring to the Table</h2>
-              <p>I bridge the gap between complex backend logic and the servers that run them.</p>
-              <a href="#contact" class="btn btn-primary">Let's Discuss Your Project</a>
+          <div class="section-intro">
+            <h2>How I Work With Remote Clients</h2>
+            <p>
+              Clear scope, regular written updates and no surprises. You always know
+              what is being built, what it costs and what happens next.
+            </p>
+          </div>
+
+          <div class="process-grid">
+            <div class="process-step">
+              <h3>Discovery call</h3>
+              <p>A free 30-minute call to understand the problem, the current system and what “done” looks like.</p>
+              @if (config('portfolio.booking_url'))
+                <a class="case-study-link" href="{{ config('portfolio.booking_url') }}" target="_blank" rel="noopener noreferrer">Book a time <i class="fas fa-arrow-right"></i></a>
+              @endif
             </div>
-            
-            <div class="grid-2 service-list"> <div class="service-item">
-                <i class="fab fa-laravel fa-2x text-brand mb-3"></i>
-                <h3>Laravel Development</h3>
-                <ul>
-                  <li><i class="fas fa-check"></i> Custom API Architecture</li>
-                  <li><i class="fas fa-check"></i> Database Optimization (MySQL)</li>
-                  <li><i class="fas fa-check"></i> Payment Integrations (Stripe)</li>
-                  <li><i class="fas fa-check"></i> Job Queues & Workers</li>
-                </ul>
+            <div class="process-step">
+              <h3>Written proposal</h3>
+              <p>A fixed-scope quote with milestones, or a paid audit first when the codebase or servers are unknown.</p>
+            </div>
+            <div class="process-step">
+              <h3>Build in the open</h3>
+              <p>Work lands in your Git repository with weekly written progress notes and staging demos.</p>
+            </div>
+            <div class="process-step">
+              <h3>Handover &amp; support</h3>
+              <p>Deployment, documentation and a support window, with an optional monthly maintenance retainer.</p>
+            </div>
+          </div>
+
+          <div class="remote-facts">
+            <div class="remote-fact">
+              <i class="fas fa-clock"></i>
+              <div>
+                <strong>{{ config('portfolio.timezone', 'AEST (UTC+10)') }}</strong>
+                <span>Live overlap with Australia, NZ, Asia and US West Coast afternoons; async-first for Europe.</span>
               </div>
-              <div class="service-item">
-                <i class="fab fa-linux fa-2x text-brand mb-3"></i>
-                <h3>Linux Administration</h3>
-                <ul>
-                  <li><i class="fas fa-check"></i> VPS Provisioning (Ubuntu)</li>
-                  <li><i class="fas fa-check"></i> Nginx & Apache Config</li>
-                  <li><i class="fas fa-check"></i> BIND9 DNS</li>
-                  <li><i class="fas fa-check"></i> Security Hardening (UFW)</li>
-                </ul>
+            </div>
+            <div class="remote-fact">
+              <i class="fas fa-comments"></i>
+              <div>
+                <strong>Async-friendly</strong>
+                <span>Slack, Teams, email, GitHub/GitLab issues or Jira—I work inside your existing tools.</span>
+              </div>
+            </div>
+            <div class="remote-fact">
+              <i class="fas fa-shield-halved"></i>
+              <div>
+                <strong>Confidential by default</strong>
+                <span>Happy to sign an NDA. Least-privilege access, and credentials are handed back at the end.</span>
               </div>
             </div>
           </div>
@@ -1312,8 +1516,20 @@
           <div class="contact-box">
             <div>
               <h2>Let's Work Together</h2>
-              <p>Whether you need a new backend feature or a server audit, I'm available for freelance contracts.</p>
-              
+              <p>Tell me what you're trying to fix or build. I'll reply within one business day with next steps or honest advice if I'm not the right fit.</p>
+
+              <ul class="contact-points">
+                <li><i class="fas fa-check"></i> Free 30-minute discovery call</li>
+                <li><i class="fas fa-check"></i> Fixed-scope quotes, hourly or monthly retainer</li>
+                <li><i class="fas fa-check"></i> NDA on request</li>
+              </ul>
+
+              @if (config('portfolio.booking_url'))
+                <a href="{{ config('portfolio.booking_url') }}" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;" target="_blank" rel="noopener noreferrer">
+                  <i class="fas fa-calendar-check"></i> Book a Free 30-min Call
+                </a>
+              @endif
+
               <div style="margin-top: 30px;">
                 <p class="mb-2"><strong>Email Me:</strong></p>
                 <div style="display: flex; gap: 10px;">
@@ -1323,14 +1539,18 @@
               </div>
               
               <div style="margin-top: 30px;">
-                <a href="{{ config('portfolio.linkedin') }}" class="btn btn-outline" style="width: 100%; justify-content: center;">
+                <a href="{{ config('portfolio.linkedin') }}" class="btn btn-outline" style="width: 100%; justify-content: center;" target="_blank" rel="noopener noreferrer">
                   <i class="fab fa-linkedin"></i> Connect on LinkedIn
                 </a>
               </div>
             </div>
 
             <form id="contactForm">
-              <div style="form-grid">
+              <div class="hp-field" aria-hidden="true">
+                <label for="contact-website">Website</label>
+                <input id="contact-website" type="text" name="website" tabindex="-1" autocomplete="off">
+              </div>
+              <div class="form-grid">
                 <div>
                   <label for="contact-name">Name</label>
                     <input
@@ -1353,8 +1573,15 @@
                   >
                 </div>
               </div>
+              <label for="contact-project-type">What do you need help with?</label>
+              <select id="contact-project-type" name="project_type">
+                <option value="">Choose one (optional)</option>
+                @foreach (\App\Http\Controllers\ContactController::PROJECT_TYPES as $value => $label)
+                  <option value="{{ $value }}">{{ $label }}</option>
+                @endforeach
+              </select>
               <label for="contact-message">Project Details</label>
-              <textarea id="contact-message" name="message" rows="5" required placeholder="I need help with..."></textarea>
+              <textarea id="contact-message" name="message" rows="5" maxlength="5000" required placeholder="What does the system do today, what needs to change, and is there a deadline?"></textarea>
               <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
             </form>
           </div>
@@ -1371,7 +1598,8 @@
         </div>
         <div style="display: flex; gap: 20px;">
            <a href="#top">Back to Top</a>
-           <a href="{{ config('portfolio.github') }}">GitHub</a>
+           <a href="{{ config('portfolio.linkedin') }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+           <a href="{{ config('portfolio.github') }}" target="_blank" rel="noopener noreferrer">GitHub</a>
         </div>
       </div>
     </footer>
@@ -1416,8 +1644,11 @@
           ['#projects .case-study-note', 'up'],
           ['#demos .section-header', 'up'],
           ['#demos .grid-2 > .card', 'side'],
-          ['#services .grid-2 > :first-child', 'left'],
-          ['#services .service-list', 'right'],
+          ['#services .section-intro', 'up'],
+          ['#services .offer', 'side'],
+          ['#process .section-intro', 'up'],
+          ['#process .process-step', 'up'],
+          ['#process .remote-fact', 'up'],
           ['#stack > .container > h2', 'up'],
           ['#stack .stack-pill', 'up'],
           ['#contact .contact-box', 'up'],
