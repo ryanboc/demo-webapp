@@ -162,8 +162,11 @@
         cursor: pointer;
         transition: all 0.2s;
         border: 1px solid transparent;
+        font-family: inherit;
         font-size: 0.95rem;
+        line-height: 1.2;
       }
+      button { font-family: inherit; }
       .btn-primary { background: var(--brand); color: white; box-shadow: var(--shadow-sm); }
       .btn-primary:hover { background: var(--brand-hover); transform: translateY(-1px); }
       
@@ -842,6 +845,7 @@
     @media (max-width: 900px) {
         .form-grid {
             grid-template-columns: 1fr; /* Stacks Name and Email vertically on phones */
+            row-gap: 0; /* inputs already carry a bottom margin */
         }
     }
 
