@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Apply the saved/system theme before first paint to avoid a light-mode flash.
+      (function () {
+        try {
+          var t = localStorage.getItem('theme') ||
+            (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
     <title>{{ config('portfolio.name', 'Portfolio') }} — Remote Laravel Developer & Linux Sysadmin</title>
     <meta name="description" content="Senior remote Laravel developer and Linux systems administrator with 15+ years’ experience. Laravel upgrades, API and hardware integrations, server hardening and ongoing support." />
     
@@ -95,7 +107,7 @@
         --bg-card: #1e293b;
         --fg: #f8fafc;
         --muted: #cbd5e1;
-        --muted-2: #64748b;
+        --muted-2: #94a3b8;
         --border: #334155;
         --brand: #3b82f6;
         --brand-hover: #60a5fa;
@@ -207,7 +219,6 @@
         background-size: 145% 150%, 30px 30px;
         background-position: 50% 0, 0 0;
         animation: hero-aurora 9s ease-in-out infinite;
-        opacity: 0.9;
         border-bottom: 1px solid var(--border);
         will-change: background-position;
       }
@@ -416,7 +427,6 @@
       /* === Mobile Tweak === */
       @media (max-width: 900px) {
         .hero-grid, .grid-2, .contact-box { grid-template-columns: 1fr; gap: 30px; }
-        h1 { font-size: 2.5rem; }
       }
 
       /* === Utilities === */
@@ -830,22 +840,192 @@
 
     /* Add this to your mobile media query */
     @media (max-width: 900px) {
-        .form-grid { 
+        .form-grid {
             grid-template-columns: 1fr; /* Stacks Name and Email vertically on phones */
         }
+    }
+
+    /* =========================================================
+       Mobile & UX refinements
+       ========================================================= */
+
+    /* Reveal animations translate content sideways: never let that create horizontal scroll. */
+    html, body { overflow-x: clip; }
+    body { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+
+    /* Anchor links land below the sticky header instead of under it. */
+    main section[id] { scroll-margin-top: 78px; }
+
+    :focus-visible { outline: 3px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 2px; }
+
+    .skip-link {
+        position: absolute; left: 12px; top: -60px; z-index: 300;
+        padding: 10px 16px; border-radius: 8px;
+        background: var(--brand); color: #fff; font-weight: 700;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* Header actions + active link state */
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-links a { position: relative; }
+    .nav-links a.is-active { color: var(--fg); }
+    .nav-links a.is-active::after {
+        position: absolute; left: 0; right: 0; bottom: -6px; height: 2px;
+        border-radius: 2px; background: var(--brand); content: "";
+    }
+
+    /* Mobile menu toggle (hidden on desktop) */
+    .menu-toggle { display: none; width: 40px; height: 38px; padding: 0; justify-content: center; }
+    .menu-toggle .bars { position: relative; display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: background 0.2s; }
+    .menu-toggle .bars::before,
+    .menu-toggle .bars::after {
+        position: absolute; left: 0; width: 18px; height: 2px; border-radius: 2px;
+        background: currentColor; content: ""; transition: transform 0.25s ease;
+    }
+    .menu-toggle .bars::before { top: -6px; }
+    .menu-toggle .bars::after { top: 6px; }
+    .menu-toggle[aria-expanded="true"] .bars { background: transparent; }
+    .menu-toggle[aria-expanded="true"] .bars::before { transform: translateY(6px) rotate(45deg); }
+    .menu-toggle[aria-expanded="true"] .bars::after { transform: translateY(-6px) rotate(-45deg); }
+
+    .mobile-menu {
+        display: none;
+        border-top: 1px solid var(--border);
+        background: var(--bg-card);
+        box-shadow: var(--shadow-md);
+    }
+    .mobile-menu nav { display: grid; padding: 8px 0 16px; }
+    .mobile-menu nav a {
+        display: flex; align-items: center; justify-content: space-between;
+        min-height: 48px; padding: 0 4px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600; color: var(--fg);
+    }
+    .mobile-menu nav a i { color: var(--muted-2); font-size: 0.8rem; }
+    .mobile-menu .mobile-menu-cta { display: grid; gap: 10px; padding: 4px 0 18px; }
+    .mobile-menu .btn { justify-content: center; min-height: 48px; }
+
+    @media (max-width: 768px) {
+        .menu-toggle { display: inline-flex; }
+        .site-header.menu-open .mobile-menu { display: block; animation: menu-in 0.18s ease-out; }
+    }
+    @keyframes menu-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    /* Hero meta row */
+    .hero-actions { display: flex; gap: 16px; margin-top: 30px; flex-wrap: wrap; }
+    .hero-meta {
+        display: flex; gap: 12px 20px; align-items: center; flex-wrap: wrap;
+        margin-top: 40px; font-size: 0.9rem; color: var(--muted-2);
+    }
+    .hero-meta a:hover { color: var(--brand); }
+    .local-time { font-variant-numeric: tabular-nums; }
+
+    /* Contact form feedback */
+    .form-status { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 0.93rem; font-weight: 600; }
+    .form-status.is-success { display: block; color: #166534; background: #dcfce7; border: 1px solid #86efac; }
+    .form-status.is-error { display: block; color: #991b1b; background: #fee2e2; border: 1px solid #fca5a5; }
+    .field-error { display: block; margin: -10px 0 14px; color: #dc2626; font-size: 0.85rem; font-weight: 600; }
+    [data-theme="dark"] .field-error { color: #f87171; }
+    input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: #dc2626; }
+    .email-row { display: flex; gap: 10px; }
+    .email-row input { margin: 0; flex: 1; min-width: 0; }
+
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+
+    /* Touch devices: no sticky hover lifts, comfortable tap targets. */
+    @media (hover: none) {
+        .card:hover, .offer:hover, .stack-pill:hover, .btn-primary:hover { transform: none; }
+    }
+    @media (pointer: coarse) {
+        .btn { min-height: 44px; }
+        .btn-sm { min-height: 40px; }
+    }
+
+    /* Grid children must be allowed to shrink below their min-content width. */
+    .hero-grid > *, .grid-2 > *, .contact-box > *, .form-grid > * { min-width: 0; }
+
+    /* Tablet */
+    @media (max-width: 900px) {
+        .hero-grid, .grid-2, .contact-box { grid-template-columns: minmax(0, 1fr); }
+        .hero-grid { gap: 40px; }
+        .profile-card { max-width: 520px; width: 100%; margin: 0 auto; }
+    }
+
+    /* Phones */
+    @media (max-width: 700px) {
+        :root, html[data-theme="light"], html[data-theme="dark"] { --space-lg: 56px; --space-xl: 64px; }
+        .container { width: calc(100% - 32px); }
+        p { font-size: 1rem; }
+        h1 { font-size: clamp(1.9rem, 8.4vw, 2.5rem); }
+        .hero { padding: 40px 0 48px; }
+        .hero .lead { font-size: 1.05rem; }
+        .status-pill { font-size: 0.78rem; margin-bottom: 18px; }
+        .hero-eyebrow { font-size: 0.75rem; }
+        .hero-meta { margin-top: 28px; }
+        .section-header { flex-direction: column; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+        .terminal-thumb { height: 104px; }
+        .terminal-thumb i { font-size: 2.1rem; margin-bottom: 8px; }
+        .card-body { padding: 20px; }
+        .card-body p { margin-bottom: 14px; }
+        .offer { padding: 22px; }
+        .offer-grid, .process-grid { margin-top: 26px; gap: 14px; }
+        .remote-facts { gap: 14px; }
+        .contact-box { padding: 22px; gap: 28px; }
+        .stack-pill { padding: 7px 12px; font-size: 0.92rem; }
+        .profile-card { padding: 24px 18px; }
+        .profile-stats { gap: 8px; }
+        .profile-stat span { font-size: 0.66rem; letter-spacing: 0.04em; }
+        footer { margin-top: 0; padding: 28px 0 calc(28px + env(safe-area-inset-bottom)); }
+        .footer-inner { flex-direction: column; align-items: flex-start; }
+
+        /* Shorter reveal travel so motion stays subtle on small screens. */
+        html.reveal-ready [data-reveal="left"] { transform: translate3d(-24px, 0, 0); }
+        html.reveal-ready [data-reveal="right"] { transform: translate3d(24px, 0, 0); }
+        html.reveal-ready [data-reveal="up"] { transform: translate3d(0, 24px, 0); }
+
+        /* Save battery: stop the continuous background animations on phones. */
+        .hero, main > section:not(.hero)::before, footer::before { animation: none; }
+    }
+
+    @media (max-width: 520px) {
+        .hero-actions { flex-direction: column; gap: 12px; }
+        .hero-actions .btn { width: 100%; justify-content: center; }
+        .nav-actions .hire-btn { display: none; } /* the menu carries the CTA on small phones */
+        .logo { font-size: 1.1rem; }
+    }
+
+    /* Stop iOS Safari zooming the page when a field is focused (needs >= 16px). */
+    input, textarea, select { font-size: 16px; }
+
+    /* Case study dialog: full-height sheet on phones, dynamic viewport units for mobile browsers. */
+    .case-study-modal, .case-study-modal-container { max-height: calc(100dvh - 40px); }
+    @media (max-width: 700px) {
+        .case-study-modal {
+            width: 100%; max-width: 100%;
+            height: 100dvh; max-height: 100dvh;
+            margin: 0; border: 0; border-radius: 0;
+        }
+        .case-study-modal-container { height: 100%; max-height: 100dvh; }
+        .case-study-modal-header { padding: 16px 18px; padding-top: calc(16px + env(safe-area-inset-top)); }
+        .case-study-modal-body { padding: 18px 18px calc(28px + env(safe-area-inset-bottom)); }
+        .case-study-content-section { padding: 18px; }
+        .case-study-modal-tags { margin: 18px 0 22px; }
     }
 
         </style>
       </head>
 
       <body>
-        <header class="site-header">
+        <a class="skip-link" href="#main">Skip to content</a>
+
+        <header class="site-header" id="siteHeader">
           <div class="container nav-inner">
             <a href="#top" class="logo">
-              <i class="fas fa-server text-brand"></i> {{ config('portfolio.name', 'Portfolio') }}
+              <i class="fas fa-server text-brand" aria-hidden="true"></i> {{ config('portfolio.name', 'Portfolio') }}
             </a>
 
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Primary">
               <a href="#services">Services</a>
               <a href="#projects">Work</a>
               <a href="#process">How I Work</a>
@@ -853,16 +1033,47 @@
               <a href="#contact">Contact</a>
             </nav>
 
-            <div style="display: flex; gap: 10px;">
+            <div class="nav-actions">
               <button type="button" class="btn btn-outline btn-sm" id="themeBtn" aria-label="Switch to dark theme" aria-pressed="false">
-                <i class="fas fa-moon"></i>
+                <i class="fas fa-moon" aria-hidden="true"></i>
               </button>
-              <a class="btn btn-primary btn-sm" href="#contact">Hire Me</a>
+              <a class="btn btn-primary btn-sm hire-btn" href="#contact">Hire Me</a>
+              <button type="button" class="btn btn-outline btn-sm menu-toggle" id="menuToggle" aria-controls="mobileMenu" aria-expanded="false" aria-label="Open menu">
+                <span class="bars" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mobile-menu" id="mobileMenu">
+            <div class="container">
+              <nav aria-label="Mobile">
+                <a href="#services">Services <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#projects">Case Studies <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#demos">Technical Demos <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#process">How I Work <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#stack">Stack <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                <a href="#contact">Contact <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+              </nav>
+              <div class="mobile-menu-cta">
+                @if (config('portfolio.booking_url'))
+                  <a class="btn btn-primary" href="{{ config('portfolio.booking_url') }}" target="_blank" rel="noopener noreferrer">
+                    <i class="fas fa-calendar-check" aria-hidden="true"></i> Book a Free 30-min Call
+                  </a>
+                @else
+                  <a class="btn btn-primary" href="#contact">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i> Start a Project
+                  </a>
+                @endif
+                <a class="btn btn-outline" href="{{ asset('documents/Ryan-Boc-CV.pdf') }}" target="_blank" rel="noopener noreferrer">
+                  <i class="fas fa-file-arrow-down" aria-hidden="true"></i> Download CV
+                </a>
+              </div>
             </div>
           </div>
         </header>
 
         <main id="top">
+          <span id="main" tabindex="-1"></span>
           
           <section class="hero">
             <div class="container hero-grid">
@@ -895,12 +1106,7 @@
                       <li><i class="fas fa-circle-check"></i> Written weekly updates</li>
                   </ul>
 
-                  <div style="
-                      display: flex;
-                      gap: 16px;
-                      margin-top: 30px;
-                      flex-wrap: wrap;
-                  ">
+                  <div class="hero-actions">
                       @if (config('portfolio.booking_url'))
                           <a class="btn btn-primary" href="{{ config('portfolio.booking_url') }}" target="_blank" rel="noopener noreferrer">
                               <i class="fas fa-calendar-check"></i>
@@ -928,27 +1134,21 @@
                       </a>
                   </div>
 
-                  <div style="
-                      margin-top: 40px;
-                      font-size: 0.9rem;
-                      color: var(--muted-2);
-                      display: flex;
-                      gap: 20px;
-                      align-items: center;
-                      flex-wrap: wrap;
-                  ">
+                  <div class="hero-meta">
                       <span>
-                          <i class="fas fa-map-marker-alt"></i>
+                          <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
                           {{ config('portfolio.location', 'Brisbane / Toowoomba / Remote') }}
                       </span>
 
-                      <span class="hero-separator"></span>
+                      <span>
+                          <i class="fas fa-clock" aria-hidden="true"></i>
+                          <span class="local-time" data-local-time>AEST</span>
+                      </span>
 
                       <a
                           href="{{ config('portfolio.linkedin') }}"
                           target="_blank"
                           rel="noopener noreferrer"
-                          style="color: inherit; text-decoration: none;"
                       >
                           <i class="fab fa-linkedin"></i>
                           LinkedIn
@@ -958,7 +1158,6 @@
                           href="{{ config('portfolio.github') }}"
                           target="_blank"
                           rel="noopener noreferrer"
-                          style="color: inherit; text-decoration: none;"
                       >
                           <i class="fab fa-github"></i>
                           GitHub
@@ -971,6 +1170,9 @@
         src="{{ asset('img/8053598.jpeg') }}"
         alt="{{ config('portfolio.name', 'Ryan Boc') }}"
         class="profile-image"
+        width="100"
+        height="100"
+        decoding="async"
     >
 
     <h3>Backend & Infrastructure Specialist</h3>
@@ -1467,6 +1669,7 @@
               <i class="fas fa-clock"></i>
               <div>
                 <strong>{{ config('portfolio.timezone', 'AEST (UTC+10)') }}</strong>
+                <span class="local-time" data-local-time data-local-time-long style="display:block; margin-bottom:4px; color: var(--fg);"></span>
                 <span>Live overlap with Australia, NZ, Asia and US West Coast afternoons; async-first for Europe.</span>
               </div>
             </div>
@@ -1532,8 +1735,8 @@
 
               <div style="margin-top: 30px;">
                 <p class="mb-2"><strong>Email Me:</strong></p>
-                <div style="display: flex; gap: 10px;">
-                  <input type="text" value="{{ config('portfolio.email') }}" readonly id="emailInput" style="margin:0; width: auto; flex:1;">
+                <div class="email-row">
+                  <input type="text" value="{{ config('portfolio.email') }}" readonly id="emailInput" aria-label="Email address">
                   <button type="button" class="btn btn-primary" id="copyEmailBtn">Copy</button>
                 </div>
               </div>
@@ -1559,6 +1762,7 @@
                         name="name"
                         autocomplete="name"
                         placeholder="John Doe"
+                        maxlength="255"
                         required
                     >
                 </div>
@@ -1568,6 +1772,9 @@
                       id="contact-email"
                       type="email"
                       name="email"
+                      autocomplete="email"
+                      inputmode="email"
+                      maxlength="255"
                       required
                       placeholder="john@company.com"
                   >
@@ -1582,7 +1789,8 @@
               </select>
               <label for="contact-message">Project Details</label>
               <textarea id="contact-message" name="message" rows="5" maxlength="5000" required placeholder="What does the system do today, what needs to change, and is there a deadline?"></textarea>
-              <button type="submit" class="btn btn-primary" style="width: 100%;">Send Message</button>
+              <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">Send Message</button>
+              <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
             </form>
           </div>
         </div>
@@ -1591,12 +1799,12 @@
     </main>
 
     <footer>
-      <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+      <div class="container footer-inner">
         <div>
-          &copy; <span id="year"></span> {{ config('portfolio.name') }}. 
-          <span style="opacity: 0.6;">Laravel Developer and Linux Server Administrator.</span>
+          &copy; <span id="year"></span> {{ config('portfolio.name') }}.
+          <span style="opacity: 0.75;">Laravel Developer and Linux Server Administrator.</span>
         </div>
-        <div style="display: flex; gap: 20px;">
+        <div class="footer-links">
            <a href="#top">Back to Top</a>
            <a href="{{ config('portfolio.linkedin') }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
            <a href="{{ config('portfolio.github') }}" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -1622,18 +1830,76 @@
           themeBtn.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
         }
         
-        // Check saved or preference
-        const saved = localStorage.getItem('theme');
-        if(saved) {
-           setTheme(saved);
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-           setTheme('dark');
-        }
+        // The <head> script already applied the theme; sync the button state without persisting.
+        const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        themeIcon.className = initialTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        themeBtn.setAttribute('aria-pressed', initialTheme === 'dark' ? 'true' : 'false');
+        themeBtn.setAttribute('aria-label', initialTheme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
 
         themeBtn.addEventListener('click', () => {
           const cur = document.documentElement.getAttribute('data-theme') || 'light';
           setTheme(cur === 'light' ? 'dark' : 'light');
         });
+
+        // --- Mobile menu ---
+        const header = document.getElementById('siteHeader');
+        const menuToggle = document.getElementById('menuToggle');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        function setMenu(open) {
+          header.classList.toggle('menu-open', open);
+          menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        }
+
+        menuToggle.addEventListener('click', () => setMenu(!header.classList.contains('menu-open')));
+        mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && header.classList.contains('menu-open')) {
+            setMenu(false);
+            menuToggle.focus();
+          }
+        });
+        document.addEventListener('click', (e) => {
+          if (header.classList.contains('menu-open') && !header.contains(e.target)) setMenu(false);
+        });
+        window.matchMedia('(min-width: 769px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+
+        // --- Highlight the nav link for the section in view ---
+        const navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+        if ('IntersectionObserver' in window && navLinks.length) {
+          const linkFor = id => document.querySelector(`.nav-links a[href="#${id}"]`);
+          const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (!entry.isIntersecting) return;
+              const link = linkFor(entry.target.id === 'demos' ? 'projects' : entry.target.id);
+              if (!link) return;
+              navLinks.forEach(a => { a.classList.remove('is-active'); a.removeAttribute('aria-current'); });
+              link.classList.add('is-active');
+              link.setAttribute('aria-current', 'true');
+            });
+          }, { rootMargin: '-45% 0px -50% 0px' });
+          document.querySelectorAll('main section[id]').forEach(s => sectionObserver.observe(s));
+        }
+
+        // --- Local time in Brisbane: tells remote clients when to expect a reply ---
+        const timeEls = document.querySelectorAll('[data-local-time]');
+        function renderLocalTime() {
+          try {
+            const now = new Date();
+            const time = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Brisbane', hour: 'numeric', minute: '2-digit' }).format(now);
+            const hour = Number(new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Brisbane', hour: 'numeric', hourCycle: 'h23' }).format(now));
+            const day = new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Brisbane', weekday: 'short' }).format(now);
+            const working = hour >= 8 && hour < 18 && !['Sat', 'Sun'].includes(day);
+            timeEls.forEach(el => {
+              el.textContent = el.hasAttribute('data-local-time-long')
+                ? `It's ${time} ${day} in Brisbane: ${working ? 'usually replying now' : 'reply next business morning'}`
+                : `${time} in Brisbane`;
+            });
+          } catch (e) { /* Older browsers keep the static fallback text. */ }
+        }
+        renderLocalTime();
+        setInterval(renderLocalTime, 30000);
 
         // Scroll reveals: keep content visible without JavaScript or reduced motion.
         const revealGroups = [
@@ -1709,16 +1975,49 @@
         // --- Form Handler (Mailto Fallback) ---
         const form = document.getElementById('contactForm');
         const submitBtn = form.querySelector('button[type="submit"]');
+        const formStatus = document.getElementById('formStatus');
+
+        function setStatus(type, message) {
+          formStatus.className = 'form-status' + (type ? ` is-${type}` : '');
+          formStatus.textContent = message || '';
+        }
+
+        function clearFieldErrors() {
+          form.querySelectorAll('.field-error').forEach(el => el.remove());
+          form.querySelectorAll('[aria-invalid]').forEach(el => {
+            el.removeAttribute('aria-invalid');
+            el.removeAttribute('aria-describedby');
+          });
+        }
+
+        function showFieldErrors(errors) {
+          let first = null;
+          Object.entries(errors || {}).forEach(([name, messages]) => {
+            const field = form.elements[name];
+            if (!field || !field.id) return;
+            const msg = document.createElement('span');
+            msg.className = 'field-error';
+            msg.id = `${field.id}-error`;
+            msg.textContent = messages[0];
+            field.setAttribute('aria-invalid', 'true');
+            field.setAttribute('aria-describedby', msg.id);
+            field.insertAdjacentElement('afterend', msg);
+            first = first || field;
+          });
+          if (first) first.focus();
+        }
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+            clearFieldErrors();
+            setStatus(null, '');
+
             // Disable button and show loading state
             submitBtn.disabled = true;
             submitBtn.textContent = "Sending...";
 
             const formData = new FormData(form);
-            
+
             try {
                 const response = await fetch('/contact-submit', {
                     method: 'POST',
@@ -1730,19 +2029,33 @@
                     body: formData
                 });
 
-                if (!response.ok) {
-                    throw new Error('Network error');
+                if (response.status === 422) {
+                    const data = await response.json();
+                    showFieldErrors(data.errors);
+                    setStatus('error', 'Please check the highlighted fields.');
+                    return;
                 }
 
-                const result = await response.json();
-                
-                // Success
-                showToast('Message sent! I will get back to you soon.');
+                if (response.status === 429) {
+                    setStatus('error', `Too many messages in a short time. Please wait a minute, or email ${EMAIL} directly.`);
+                    return;
+                }
+
+                if (response.status === 419) {
+                    setStatus('error', 'This page has expired. Please refresh and send again.');
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                setStatus('success', 'Thanks, your message has been sent. I’ll reply within one business day.');
+                showToast('Message sent!');
                 form.reset();
-                
+
             } catch (error) {
-                // Error handling
-                showToast('Something went wrong. Please email me directly.');
+                setStatus('error', `Something went wrong sending your message. Please email ${EMAIL} directly.`);
                 console.error('Error:', error);
             } finally {
                 // Reset button
